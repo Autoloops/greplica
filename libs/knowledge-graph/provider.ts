@@ -10,6 +10,7 @@ import type {
 } from "../managed/protocol.js";
 import type {
   ApplyProposalResult,
+  GcReport,
   GraphReadResult,
   ProposalReviewResult,
 } from "./service.js";
@@ -31,6 +32,7 @@ export interface GraphMemoryProvider {
   viewData(view?: ManagedGraphView): Promise<GraphViewData>;
   buildGraphView(view?: ManagedGraphView): Promise<string>;
   auditCodeAnchors(): Promise<ClaimAnchorAuditResult>;
+  gcGraph(options: { dryRun: boolean }): Promise<GcReport>;
   reviewProposal(proposal: unknown): Promise<ManagedProposalReviewResult>;
   applyProposal(proposal: unknown): Promise<ApplyProposalResult>;
   listProposals(): Promise<ManagedProposal[]>;

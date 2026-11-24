@@ -15,7 +15,7 @@ import { openDatabase } from "../storage/sqlite/db.js";
 import { buildGraphViewHtmlFromData, type GraphViewData } from "./graph-view/build-graph-view.js";
 import { normalizeProposal } from "./proposal.js";
 import type { GraphMemoryProvider, ManagedProposalReviewResult } from "./provider.js";
-import type { ApplyProposalResult, GraphReadResult, RepoRef } from "./service.js";
+import type { ApplyProposalResult, GcReport, GraphReadResult, RepoRef } from "./service.js";
 import type { GraphContextResult } from "./graph-context/types.js";
 import type {
   ManagedGraphView,
@@ -141,6 +141,10 @@ export class ManagedGraphMemoryClient implements GraphMemoryProvider {
       undefined,
       new Map(Object.entries(data.fingerprints)),
     );
+  }
+
+  gcGraph(_options: { dryRun: boolean }): Promise<GcReport> {
+    return Promise.reject(new Error("`greplica graph gc` is only available for local repositories."));
   }
 
   async reviewProposal(proposal: unknown): Promise<ManagedProposalReviewResult> {
