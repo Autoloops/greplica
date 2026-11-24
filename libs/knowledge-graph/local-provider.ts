@@ -43,6 +43,10 @@ export class LocalGraphMemoryProvider implements GraphMemoryProvider {
     return this.service.auditCodeAnchors(this.repo);
   }
 
+  async promoteWorking() {
+    return this.service.promoteWorking(this.repo);
+  }
+
   async reviewProposal(proposal: unknown) {
     return this.service.validateProposal(this.repo, proposal);
   }

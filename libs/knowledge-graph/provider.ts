@@ -11,6 +11,7 @@ import type {
 import type {
   ApplyProposalResult,
   GraphReadResult,
+  PromoteReport,
   ProposalReviewResult,
 } from "./service.js";
 
@@ -31,6 +32,7 @@ export interface GraphMemoryProvider {
   viewData(view?: ManagedGraphView): Promise<GraphViewData>;
   buildGraphView(view?: ManagedGraphView): Promise<string>;
   auditCodeAnchors(): Promise<ClaimAnchorAuditResult>;
+  promoteWorking(): Promise<PromoteReport>;
   reviewProposal(proposal: unknown): Promise<ManagedProposalReviewResult>;
   applyProposal(proposal: unknown): Promise<ApplyProposalResult>;
   listProposals(): Promise<ManagedProposal[]>;

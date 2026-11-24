@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isatty } from "node:tty";
 import { basename, dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import type { ClaimAnchorAuditResult, RepoRef } from "../../libs/knowledge-graph/service.js";
+import type { ClaimAnchorAuditResult, PromoteReport, RepoRef } from "../../libs/knowledge-graph/service.js";
 import { envVarSource, loadRepoEnv, type LoadedRepoEnv } from "../../libs/env/load-local-env.js";
 import {
   ensureGreplicaConfig,
@@ -202,6 +202,13 @@ const cliCommands = [
     path: ["graph", "audit", "anchors"],
     usage: "graph audit anchors",
     handler: withCommandContext(runGraphAuditAnchorsCommand),
+    showInTopLevelHelp: true,
+  },
+  {
+    key: "graphPromote",
+    path: ["graph", "promote"],
+    usage: "graph promote",
+    handler: withCommandContext(runGraphPromoteCommand),
     showInTopLevelHelp: true,
   },
   {
@@ -491,6 +498,29 @@ async function runGraphAuditAnchorsCommand(_args: string[], getContext: CommandC
   const result = await service.auditCodeAnchors();
   printAnchorAudit(result);
   if (anchorAuditIssueCount(result) > 0) process.exitCode = 1;
+}
+
+async function runGraphPromoteCommand(args: string[], getContext: CommandContextProvider): Promise<void> {
+  if (args.length > 0) throw new Error(usage("graphPromote"));
+  const { service } = getContext();
+  const report = await service.promoteWorking();
+  printPromoteReport(report);
+}
+
+function printPromoteReport(report: PromoteReport): void {
+  if (report.total === 0) {
+    console.log("Working memory is already empty. Nothing to promote.");
+    return;
+  }
+  const { components, flows, claims, sources, edges } = report.promoted;
+  console.log("Promoted working memory into main.");
+  console.log(`Memory commit: ${report.memory_commit_id}`);
+  console.log(`Components: ${components}`);
+  console.log(`Flows: ${flows}`);
+  console.log(`Claims: ${claims}`);
+  console.log(`Sources: ${sources}`);
+  console.log(`Edges: ${edges}`);
+  console.log("Working scope cleared.");
 }
 
 async function runGraphExportCommand(args: string[], getContext: CommandContextProvider): Promise<void> {
