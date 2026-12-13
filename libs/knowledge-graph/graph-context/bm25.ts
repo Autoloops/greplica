@@ -65,7 +65,7 @@ export function tokenize(text: string): string[] {
 
 function expandIdentifierTokens(token: string): string[] {
   const parts = new Set<string>([token]);
-  for (const segment of token.split(/[_-]+/)) {
+  for (const segment of token.split(/[_\-/.]+/)) {
     if (segment.length === 0) continue;
     parts.add(segment);
     for (const piece of splitCamelCase(segment)) {
