@@ -25,4 +25,15 @@ const documents = [{ key: "doc:auth", text: "The handleUserAuth function validat
 const ranked = scoreBm25("user auth validation", documents, graphContextConfig);
 assert.equal(ranked[0]?.id, "doc:auth", "BM25 should match camelCase doc tokens to spaced query terms");
 
+assert.ok(tokenize("libs/auth/handler.ts").includes("libs/auth/handler.ts"), "file path should keep the full token");
+assert.ok(tokenize("libs/auth/handler.ts").includes("auth"), "file path should emit directory segment auth");
+assert.ok(tokenize("libs/auth/handler.ts").includes("handler"), "file path should emit file stem handler");
+
+const pathDocuments = [
+  { key: "doc:path", text: "Relevant files: - libs/auth/handler.ts" },
+  { key: "doc:other", text: "Unrelated billing notes" },
+];
+const pathRanked = scoreBm25("auth handler", pathDocuments, graphContextConfig);
+assert.equal(pathRanked[0]?.id, "doc:path", "BM25 should match spaced query terms to file path segments");
+
 console.log("BM25 tokenizer checks passed.");
